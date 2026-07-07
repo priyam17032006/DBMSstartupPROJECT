@@ -1,0 +1,304 @@
+Query List
+1) Startups founded after 2020
+SELECT name
+FROM Startup
+WHERE founded_year > 2020;
+2) Startups in Ahmedabad
+SELECT name
+FROM Startup
+WHERE headquarters = 'Ahmedabad';
+3) Revenue above 30 lakh
+SELECT s.name
+FROM Startup s
+JOIN Startup_Metrics sm ON s.startup_id = sm.startup_id
+WHERE sm.revenue > 3000000;
+4) Users greater than 15000
+SELECT s.name
+FROM Startup s
+JOIN Startup_Metrics sm ON s.startup_id = sm.startup_id
+WHERE sm.users_count > 15000;
+5) Top 5 highest valued startups
+SELECT name, valuation
+FROM Startup
+ORDER BY valuation DESC
+LIMIT 5;
+6) Startups founded after 2018 with valuation > 100 Cr
+SELECT name, founded_year, valuation
+FROM Startup
+WHERE founded_year > 2018 AND valuation > 1000000000;
+7) Highest rated startup
+SELECT s.name, AVG(sr.rating) AS avg_rating
+FROM Startup s
+JOIN Startup_Review sr ON s.startup_id = sr.startup_id
+GROUP BY s.name
+ORDER BY avg_rating DESC
+LIMIT 1;8) Startups with more than 1M users
+SELECT s.name, sm.users_count
+FROM Startup s
+JOIN Startup_Metrics sm ON s.startup_id = sm.startup_id
+WHERE sm.users_count > 1000000;
+9) Startup with maximum revenue (latest year)
+SELECT s.name, sm.revenue
+FROM Startup s
+JOIN Startup_Metrics sm ON s.startup_id = sm.startup_id
+WHERE sm.year = (SELECT MAX(year) FROM Startup_Metrics)
+ORDER BY sm.revenue DESC
+LIMIT 1;
+10) Startups with no investors
+SELECT name
+FROM Startup
+WHERE startup_id NOT IN (SELECT startup_id FROM Investment);
+11) Total funding received by each startup
+SELECT s.name, SUM(i.amount) AS total_funding
+FROM Startup s
+JOIN Investment i ON s.startup_id = i.startup_id
+GROUP BY s.name;
+12) Most funded startup
+SELECT s.name, SUM(i.amount) AS total_funding
+FROM Startup s
+JOIN Investment i ON s.startup_id = i.startup_id
+GROUP BY s.name
+ORDER BY total_funding DESC
+LIMIT 1;
+13) Investor who invested the most
+SELECT inv.name, SUM(i.amount) AS invested
+FROM Investor inv
+JOIN Investment i ON inv.investor_id = i.investor_id
+GROUP BY inv.name
+ORDER BY invested DESC
+LIMIT 1;
+14) Investments done in last 1 year
+SELECT *
+FROM Investment
+WHERE investment_date >= CURRENT_DATE - INTERVAL 1 YEAR;15) Investors investing in multiple startups
+SELECT investor_id, COUNT(DISTINCT startup_id) AS count_startups
+FROM Investment
+GROUP BY investor_id
+HAVING count_startups > 1;
+16) Startups that reached funding target
+SELECT fr.startup_id
+FROM Funding_Round fr
+JOIN Investment i ON fr.funding_round_id = i.funding_round_id
+GROUP BY fr.funding_round_id, fr.target_amount
+HAVING SUM(i.amount) >= fr.target_amount;
+17) Startups with highest pitch score
+SELECT s.name, sp.pitch_score
+FROM Startup s
+JOIN Startup_Pitch sp ON s.startup_id = sp.startup_id
+ORDER BY sp.pitch_score DESC;
+18) Number of events per location
+SELECT location, COUNT(*)
+FROM Pitch_Event
+GROUP BY location;
+19) Startups that won pitch events
+SELECT s.name
+FROM Startup s
+JOIN Startup_Pitch sp ON s.startup_id = sp.startup_id
+WHERE sp.result = 'Won';
+20) Startup with most participations
+SELECT startup_id, COUNT(*) AS participation_count
+FROM Startup_Pitch
+GROUP BY startup_id
+ORDER BY participation_count DESC;
+21) Best performing startup (avg pitch score)
+SELECT startup_id, AVG(pitch_score) AS avg_score
+FROM Startup_Pitch
+GROUP BY startup_id
+ORDER BY avg_score DESC
+LIMIT 1;
+22) Event with maximum startupsSELECT event_id, COUNT(*) AS total
+FROM Startup_Pitch
+GROUP BY event_id
+ORDER BY total DESC
+LIMIT 1;
+23) Startup with most founders
+SELECT startup_id, COUNT(*)
+FROM Founder
+GROUP BY startup_id
+ORDER BY COUNT(*) DESC;
+24) Team size per startup
+SELECT startup_id, COUNT(*) AS team_size
+FROM Startup_Team
+GROUP BY startup_id;
+25) Mentor with highest experience
+SELECT name, experience_years
+FROM Mentor
+ORDER BY experience_years DESC
+LIMIT 1;
+26) Average rating per startup
+SELECT startup_id, AVG(rating)
+FROM Startup_Review
+GROUP BY startup_id;
+27) Highest rated startup (avg rating)
+SELECT startup_id, AVG(rating) AS avg_rating
+FROM Startup_Review
+GROUP BY startup_id
+ORDER BY avg_rating DESC
+LIMIT 1;
+28) Startups with low ratings (<3)
+SELECT startup_id
+FROM Startup_Review
+GROUP BY startup_id
+HAVING AVG(rating) < 3;
+29) Number of documents per startup
+SELECT startup_id, COUNT(*)
+FROM Document
+GROUP BY startup_id;30) Startups with most meetings
+SELECT startup_id, COUNT(*)
+FROM Meeting
+GROUP BY startup_id
+ORDER BY COUNT(*) DESC;
+31) Investors who never reviewed startups
+SELECT name
+FROM Investor
+WHERE investor_id NOT IN (SELECT investor_id FROM Startup_Review);
+32) Startups with no documents uploaded
+SELECT name
+FROM Startup
+WHERE startup_id NOT IN (SELECT startup_id FROM Document);
+33) Startups showing consistent growth (3 years)
+SELECT s.name
+FROM Startup s
+JOIN Startup_Metrics sm1 ON s.startup_id = sm1.startup_id
+JOIN Startup_Metrics sm2 ON s.startup_id = sm2.startup_id
+JOIN Startup_Metrics sm3 ON s.startup_id = sm3.startup_id
+WHERE sm1.year = sm2.year - 1
+AND sm2.year = sm3.year - 1
+AND sm1.revenue < sm2.revenue
+AND sm2.revenue < sm3.revenue;
+34) High growth but low revenue startups
+SELECT s.name, sm.revenue, sm.growth_rate
+FROM Startup s
+JOIN Startup_Metrics sm ON s.startup_id = sm.startup_id
+WHERE sm.growth_rate > 30 AND sm.revenue < 500000;
+35) Startups that raised funds but never pitched
+SELECT DISTINCT s.name
+FROM Startup s
+JOIN Investment i ON s.startup_id = i.startup_id
+WHERE s.startup_id NOT IN (
+SELECT startup_id FROM Startup_Pitch
+);
+36) Investors investing in high-growth startups
+SELECT DISTINCT inv.name
+FROM Investor inv
+JOIN Investment i ON inv.investor_id = i.investor_idJOIN Startup_Metrics sm ON i.startup_id = sm.startup_id
+WHERE sm.growth_rate > (
+SELECT AVG(growth_rate) FROM Startup_Metrics
+);
+37) Startups rejected in pitch but got funding
+SELECT DISTINCT s.name
+FROM Startup s
+JOIN Startup_Pitch sp ON s.startup_id = sp.startup_id
+JOIN Investment i ON s.startup_id = i.startup_id
+WHERE sp.result = 'Rejected';
+38) Investors with diversified portfolios
+SELECT inv.name
+FROM Investor inv
+JOIN Investment i ON inv.investor_id = i.investor_id
+JOIN Startup s ON i.startup_id = s.startup_id
+GROUP BY inv.name
+HAVING COUNT(DISTINCT s.industry) > 2;
+39) Top startup per category (window function)
+SELECT *
+FROM (
+SELECT scm.category_id, s.name,
+AVG(sm.growth_rate) AS avg_growth,
+RANK() OVER (PARTITION BY scm.category_id ORDER BY
+AVG(sm.growth_rate) DESC) rnk
+FROM Startup_Category_Map scm
+JOIN Startup s ON scm.startup_id = s.startup_id
+JOIN Startup_Metrics sm ON s.startup_id = sm.startup_id
+GROUP BY scm.category_id, s.name
+)t
+WHERE rnk = 1;
+40) Startups with meetings but no investment
+SELECT DISTINCT s.name
+FROM Startup s
+JOIN Meeting m ON s.startup_id = m.startup_id
+WHERE s.startup_id NOT IN (
+SELECT startup_id FROM Investment
+);
+41) Investors who always invest in high-rated startups
+SELECT inv.nameFROM Investor inv
+WHERE NOT EXISTS (
+SELECT 1
+FROM Investment i
+JOIN Startup_Review sr ON i.startup_id = sr.startup_id
+WHERE i.investor_id = inv.investor_id
+AND sr.rating <= 4
+);
+42) Most active investors
+SELECT inv.name,
+COUNT(DISTINCT m.meeting_id) + COUNT(DISTINCT i.investment_id) AS
+activity_score
+FROM Investor inv
+LEFT JOIN Meeting m ON inv.investor_id = m.investor_id
+LEFT JOIN Investment i ON inv.investor_id = i.investor_id
+GROUP BY inv.name
+ORDER BY activity_score DESC;
+43) Investors whose all startups are growing (>10%)
+SELECT inv.name
+FROM Investor inv
+WHERE NOT EXISTS (
+SELECT 1
+FROM Investment i
+JOIN Startup_Metrics sm ON i.startup_id = sm.startup_id
+WHERE i.investor_id = inv.investor_id
+AND sm.growth_rate <= 10
+);
+44) Hidden gems (low funding, high growth)
+SELECT s.name, SUM(i.amount) AS funding, AVG(sm.growth_rate) AS growth
+FROM Startup s
+JOIN Investment i ON s.startup_id = i.startup_id
+JOIN Startup_Metrics sm ON s.startup_id = sm.startup_id
+GROUP BY s.name
+HAVING SUM(i.amount) < (SELECT AVG(amount) FROM Investment)
+AND AVG(sm.growth_rate) > 25;
+45) Top 3 startups per industry
+SELECT *
+FROM (SELECT industry, name, valuation,
+RANK() OVER (PARTITION BY industry ORDER BY valuation DESC) rnk
+FROM Startup
+)t
+WHERE rnk <= 3;
+46) Most consistent investor (invests every year)
+SELECT investor_id
+FROM Investment
+GROUP BY investor_id
+HAVING COUNT(DISTINCT YEAR(investment_date)) =
+(SELECT COUNT(DISTINCT YEAR(investment_date)) FROM Investment);
+47) Startups with highest ROI (revenue vs funding)
+SELECT s.name,
+SUM(sm.revenue) / SUM(i.amount) AS roi
+FROM Startup s
+JOIN Startup_Metrics sm ON s.startup_id = sm.startup_id
+JOIN Investment i ON s.startup_id = i.startup_id
+GROUP BY s.name
+ORDER BY roi DESC;
+48) Detect declining startups (last 2 years decreasing revenue)
+SELECT s.name
+FROM Startup s
+JOIN Startup_Metrics sm1 ON s.startup_id = sm1.startup_id
+JOIN Startup_Metrics sm2 ON s.startup_id = sm2.startup_id
+WHERE sm1.year = sm2.year - 1
+AND sm1.revenue > sm2.revenue;
+49) Investors with highest average investment
+SELECT inv.name, AVG(i.amount) avg_investment
+FROM Investor inv
+JOIN Investment i ON inv.investor_id = i.investor_id
+GROUP BY inv.name
+ORDER BY avg_investment DESC;
+50) Startups active in all event locations
+SELECT sp.startup_id
+FROM Startup_Pitch sp
+JOIN Pitch_Event pe ON sp.event_id = pe.event_id
+GROUP BY sp.startup_id
+HAVING COUNT(DISTINCT pe.location) =(SELECT COUNT(DISTINCT location) FROM Pitch_Event);
+51) Startups with fastest user growth
+SELECT s.name, MAX(sm.users_count) - MIN(sm.users_count) AS growth
+FROM Startup s
+JOIN Startup_Metrics sm ON s.startup_id = sm.startup_id
+GROUP BY s.name
+ORDER BY growth DESC;
+
+

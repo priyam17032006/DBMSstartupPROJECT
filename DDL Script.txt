@@ -1,0 +1,176 @@
+DDL Scripts
+CREATE SCHEMA startup_db;
+SET search_path TO startup_db;
+
+-- 1. STARTUP
+CREATE TABLE STARTUP (
+startup_id INT PRIMARY KEY,
+name VARCHAR(100),
+founded_year INT,
+industry VARCHAR(100),
+valuation DECIMAL(15,2),
+headquarters VARCHAR(100),
+website VARCHAR(255)
+);
+
+-- 2. FOUNDER
+CREATE TABLE FOUNDER (
+founder_id INT PRIMARY KEY,
+startup_id INT,
+name VARCHAR(100),
+email VARCHAR(100),
+phone VARCHAR(20),
+experience_years INT,
+FOREIGN KEY (startup_id) REFERENCES STARTUP(startup_id)
+);
+
+-- 3. STARTUP_TEAM
+CREATE TABLE STARTUP_TEAM (
+team_member_id INT,
+startup_id INT,
+
+role VARCHAR(50),
+experience_years INT,
+PRIMARY KEY(team_member_id,startup_id),
+FOREIGN KEY (startup_id) REFERENCES STARTUP(startup_id)
+);
+
+-- 4. INVESTOR
+CREATE TABLE INVESTOR (
+investor_id INT PRIMARY KEY,
+name VARCHAR(100),
+email VARCHAR(100),
+investor_type VARCHAR(50)
+);
+
+-- 5. FUNDING_ROUND
+CREATE TABLE FUNDING_ROUND (
+funding_round_id INT PRIMARY KEY,
+startup_id INT,
+round_type VARCHAR(50),
+target_amount DECIMAL(15,2),
+start_date DATE,
+end_date DATE,
+FOREIGN KEY (startup_id) REFERENCES STARTUP(startup_id)
+);
+
+-- 6. INVESTMENT
+CREATE TABLE INVESTMENT (
+investment_id INT PRIMARY KEY,
+investor_id INT,
+startup_id INT,
+
+funding_round_id INT,
+amount DECIMAL(15,2),
+equity_percentage DECIMAL(5,2),
+investment_date DATE,
+FOREIGN KEY (investor_id) REFERENCES INVESTOR(investor_id),
+FOREIGN KEY (startup_id) REFERENCES STARTUP(startup_id),
+FOREIGN KEY (funding_round_id) REFERENCES
+FUNDING_ROUND(funding_round_id)
+);
+
+-- 7. INVESTMENT_PORTFOLIO
+CREATE TABLE INVESTMENT_PORTFOLIO (
+investor_id INT,
+startup_id INT,
+equity_owned DECIMAL(5,2),
+total_invested DECIMAL(15,2),
+PRIMARY KEY (investor_id, startup_id),
+FOREIGN KEY (investor_id) REFERENCES INVESTOR(investor_id),
+FOREIGN KEY (startup_id) REFERENCES STARTUP(startup_id)
+);
+
+-- 8. MEETING
+CREATE TABLE MEETING (
+meeting_id INT PRIMARY KEY,
+investor_id INT,
+startup_id INT,
+meeting_date DATE,
+meeting_type VARCHAR(50),
+meeting_notes TEXT,
+FOREIGN KEY (investor_id) REFERENCES INVESTOR(investor_id),
+FOREIGN KEY (startup_id) REFERENCES STARTUP(startup_id)
+
+);
+
+-- 9. MENTOR
+CREATE TABLE MENTOR (
+mentor_id INT PRIMARY KEY,
+startup_id INT,
+name VARCHAR(100),
+expertise VARCHAR(100),
+company VARCHAR(100),
+experience_years INT,
+FOREIGN KEY (startup_id) REFERENCES STARTUP(startup_id)
+);
+
+-- 10. PITCH_EVENT
+CREATE TABLE PITCH_EVENT (
+event_id INT PRIMARY KEY,
+event_name VARCHAR(100),
+location VARCHAR(100),
+event_date DATE,
+organizer VARCHAR(100)
+);
+
+-- 11. STARTUP_PITCH
+CREATE TABLE STARTUP_PITCH (
+pitch_id INT PRIMARY KEY,
+startup_id INT,
+event_id INT,
+pitch_score DECIMAL(5,2),
+result VARCHAR(50),
+FOREIGN KEY (startup_id) REFERENCES STARTUP(startup_id),
+
+FOREIGN KEY (event_id) REFERENCES PITCH_EVENT(event_id)
+);
+
+-- 12. STARTUP_REVIEW
+CREATE TABLE STARTUP_REVIEW (
+review_id INT PRIMARY KEY,
+startup_id INT,
+investor_id INT,
+rating DECIMAL(3,2),
+comments TEXT,
+FOREIGN KEY (startup_id) REFERENCES STARTUP(startup_id),
+FOREIGN KEY (investor_id) REFERENCES INVESTOR(investor_id)
+);
+
+-- 13. DOCUMENT
+CREATE TABLE DOCUMENT (
+document_id INT PRIMARY KEY,
+startup_id INT,
+document_type VARCHAR(50),
+upload_date DATE,
+FOREIGN KEY (startup_id) REFERENCES STARTUP(startup_id)
+);
+
+-- 14. STARTUP_METRICS
+CREATE TABLE STARTUP_METRICS (
+startup_id INT,
+year INT,
+users_count INT,
+revenue DECIMAL(15,2),
+PRIMARY KEY (startup_id, year),
+
+FOREIGN KEY (startup_id) REFERENCES STARTUP(startup_id)
+);
+
+-- 15. STARTUP_CATEGORY
+CREATE TABLE STARTUP_CATEGORY (
+category_id INT PRIMARY KEY,
+category_name VARCHAR(100)
+);
+
+-- 16. STARTUP_CATEGORY_MAP
+CREATE TABLE STARTUP_CATEGORY_MAP (
+startup_id INT,
+category_id INT,
+PRIMARY KEY (startup_id, category_id),
+FOREIGN KEY (startup_id) REFERENCES STARTUP(startup_id),
+FOREIGN KEY (category_id) REFERENCES
+STARTUP_CATEGORY(category_id)
+);
+
+
